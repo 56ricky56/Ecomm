@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="container">
+    <div class="row mx-auto">
+        
+        {% for product in products %}
+        <div class="col-md-3 mx-auto mb-3">
+            
+            <div class="card mx-auto mb-3" style="width: 18rem; position: relative;">
+
+                {% if product.discount_percent != 0 %}
+                    <img width="32" height="32" src="{% static 'img/discount.png' %}" alt="Discount" class="corner-img m-1">
+                {% endif %}
+
+                <img style="background-color: rgb(250, 255, 255); padding: 3%;" height="250px"
+                     src="{{ product.image.url }}" class="card-img-top" alt="product image">
+
+                <div class="card-body">
+                    
+                    <h5 class="card-title">
+                        {{ product.title|truncatechars:20 }}
+                    </h5>
+
+                    <div class="price-text">
+                        {% if product.discount_percent != 0 %}
+                            <span style="text-decoration: line-through;">
+                                ₹{{ product.price|floatformat:2 }}
+                            </span>
+                            <span class="new-price">
+                                ₹{{ product.new_price|floatformat:2 }}
+                            </span>
+                        {% else %}
+                            <span>
+                                ₹{{ product.price|floatformat:2 }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <hr class="my-hr">
+
+                    <p class="card-text">
+                        {{ product.description|truncatechars:60 }}
+                    </p>
+
+                </div>
+
+                <div class="card-footer text-center">
+                    <form method="POST" action="{% url 'mainApp:add_to_cart' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="product_id" value="{{product.id}}">
+                        <input type="hidden" name="page_name" value="discounts">
+                        
+                        <button type="submit" class="btn btn-primary w-100">
+                            Add to cart
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block cart_count %}
+    {% if cart_count %}
+        <span class="badge bg-danger position-absolute top-50 translate-middle p-1">
+            {{ cart_count }}
+        </span>
+    {% endif %}
+{% endblock %}
